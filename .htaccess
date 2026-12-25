@@ -2,6 +2,7 @@
 # Cadence Apache Rewrite & Security Configuration (/cadence/)
 # ==========================================================
 Options -Indexes
+DirectoryIndex public/index.php
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
@@ -9,6 +10,9 @@ Options -Indexes
 
     # Block direct web access to internal directories
     RewriteRule ^(config|database|src|tests)/ - [F,L]
+
+    # Route root /cadence/ directly to public/index.php
+    RewriteRule ^$ public/index.php [QSA,L]
 
     # Map /cadence/assets/* directly to /cadence/public/assets/*
     RewriteRule ^assets/(.*)$ public/assets/$1 [L]
