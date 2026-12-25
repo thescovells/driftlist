@@ -1,0 +1,32 @@
+# ==========================================================
+# Cadence Apache Rewrite & Security Configuration (/cadence/)
+# ==========================================================
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /cadence/
+
+    # Block direct web access to internal directories
+    RewriteRule ^(config|database|src|tests)/ - [F,L]
+
+    # Map /cadence/assets/* directly to /cadence/public/assets/*
+    RewriteRule ^assets/(.*)$ public/assets/$1 [L]
+
+    # Allow direct access to static assets and root doc PHP files
+    RewriteCond %{REQUEST_URI} !^/cadence/public/
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ public/index.php [QSA,L]
+</IfModule>
+
+# Protect system files, env, SQL, and docs
+<FilesMatch "^(\.env(\.example)?|\.git|composer\.(json|lock)|.*\.(sql|md|sqlite|sqlite-shm|sqlite-wal))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
