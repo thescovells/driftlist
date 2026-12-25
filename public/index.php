@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Cadence Task Engine - Front Controller & API Dispatcher
- * Subdirectory & Multi-Tenant Aware for scovell.xyz/cadence
+ * Driftlist Task Engine - Front Controller & API Dispatcher
+ * Subdirectory & Multi-Tenant Aware for scovell.xyz/driftlist
  */
 
 // 1. Setup autoloader
@@ -36,23 +36,40 @@ use Cadence\Controllers\AnalyticsController;
 $config = require dirname(__DIR__) . '/config/config.php';
 Database::init($config);
 
-$basePath = $config['app']['base_path'] ?? '/cadence/';
+$basePath = $config['app']['base_path'] ?? '/driftlist/';
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)
+    || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
 
-// 3. Configure PHP Session scope to prevent cross-app collision on shared domain
+// 3. Configure PHP Session scope & CSRF double-submit cookie
 if (session_status() === PHP_SESSION_NONE) {
-    session_name('cadence_session');
+    session_name('driftlist_session');
     session_set_cookie_params([
         'lifetime' => $config['app']['session_lifetime'] ?? 2592000,
         'path' => $basePath,
         'domain' => '',
-        'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'secure' => $isHttps,
         'httponly' => true,
         'samesite' => 'Lax'
     ]);
 }
 
+$csrfToken = $_COOKIE['driftlist_csrf'] ?? '';
+if (empty($csrfToken) || !preg_match('/^[a-f0-9]{64}$/', $csrfToken)) {
+    $csrfToken = bin2hex(random_bytes(32));
+    setcookie('driftlist_csrf', $csrfToken, [
+        'expires' => time() + (86400 * 30),
+        'path' => $basePath,
+        'secure' => $isHttps,
+        'httponly' => false,
+        'samesite' => 'Lax',
+    ]);
+}
+
 // 4. Resolve Session / Auth
-$sessionId = $_COOKIE['cadence_session'] ?? '';
+$hasSessionCookie = !empty($_COOKIE['driftlist_session']);
+$sessionId = $_COOKIE['driftlist_session'] ?? '';
+$hasBearerAuth = false;
 if (empty($sessionId)) {
     $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
     if (empty($authHeader) && function_exists('getallheaders')) {
@@ -61,6 +78,7 @@ if (empty($sessionId)) {
     }
     if (preg_match('/Bearer\s+(.*)$/i', $authHeader, $matches)) {
         $sessionId = trim($matches[1]);
+        $hasBearerAuth = true;
     }
 }
 
@@ -136,8 +154,15 @@ $requestUri = $_SERVER['REQUEST_URI'] ?? '/';
 $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = parse_url($requestUri, PHP_URL_PATH) ?: '/';
 
-// If API route, dispatch router
+// If API route, enforce CSRF on state-changing browser requests and dispatch router
 if (str_contains($path, '/api/')) {
+    if (in_array(strtoupper($requestMethod), ['POST', 'PUT', 'DELETE'], true) && !($hasBearerAuth && !$hasSessionCookie)) {
+        $csrfHeader = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+        $csrfCookie = $_COOKIE['driftlist_csrf'] ?? '';
+        if ($csrfCookie === '' || $csrfHeader === '' || !hash_equals($csrfCookie, $csrfHeader)) {
+            Router::json(['success' => false, 'error' => 'Invalid or missing CSRF token.'], 403);
+        }
+    }
     $router->dispatch($requestMethod, $requestUri, ['base_path' => $basePath]);
     exit;
 }
@@ -149,7 +174,7 @@ if (str_contains($path, '/api/')) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cadence • Dynamic Task & Chore Engine</title>
+  <title>Driftlist • Dynamic Task & Chore Engine</title>
   
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -172,12 +197,13 @@ if (str_contains($path, '/api/')) {
   </script>
   <link rel="stylesheet" href="<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>assets/css/style.css">
   <script>
-    window.CADENCE_BASE_PATH = "<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>";
+    window.DRIFTLIST_BASE_PATH = "<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>";
+    window.DRIFTLIST_CSRF_TOKEN = <?= json_encode($csrfToken) ?>;
   </script>
 </head>
 <body class="min-h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-white flex flex-col">
 
-  <?php $app_slug = 'cadence'; require_once dirname(__DIR__, 2) . '/components/brand-bar.php'; ?>
+  <?php $app_slug = 'driftlist'; require_once dirname(__DIR__, 2) . '/components/brand-bar.php'; ?>
 
   <!-- Main Container -->
   <div class="flex-1 w-full flex flex-col max-w-4xl mx-auto px-4 py-6 sm:px-6">
@@ -190,7 +216,7 @@ if (str_contains($path, '/api/')) {
         </div>
         <div>
           <h1 class="font-extrabold text-xl sm:text-2xl tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            CADENCE
+            DRIFTLIST
             <span class="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">v1.0</span>
           </h1>
           <p class="text-xs text-slate-500 dark:text-slate-400">Zero-Debt Dynamic Family Task Prioritizer</p>
@@ -212,21 +238,21 @@ if (str_contains($path, '/api/')) {
     <main id="task-list-container" class="flex-1">
       <div class="py-20 text-center text-slate-400 text-sm">
         <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-emerald-500 border-t-transparent mb-3"></div>
-        <p>Loading Cadence Engine...</p>
+        <p>Loading Driftlist Engine...</p>
       </div>
     </main>
 
     <!-- Footer -->
     <footer class="mt-12 py-6 border-t border-slate-200/60 dark:border-slate-800/80 text-center text-xs text-slate-400 space-y-2">
-      <p>Cadence Task Engine &bull; Built with joyful friction by <a href="/" class="text-slate-200 font-semibold hover:text-[#ff4500]">TheScovells</a> &middot; Code: GPL 3.0 &middot; Content: CC BY-SA 4.0</p>
+      <p>Driftlist Task Engine &bull; Built with joyful friction by <a href="/" class="text-slate-200 font-semibold hover:text-[#ff4500]">TheScovells</a> &middot; Code: GPL 3.0 &middot; Content: CC BY-SA 4.0</p>
       <div class="flex flex-wrap justify-center gap-4 text-[11px] font-semibold uppercase tracking-wider">
-        <a href="/cadence/about.php" class="text-emerald-400 hover:underline">About</a>
-        <a href="/cadence/manual.php" class="text-emerald-400 hover:underline">Manual</a>
-        <a href="/cadence/api.php" class="text-emerald-400 hover:underline">API</a>
+        <a href="/driftlist/about.php" class="text-emerald-400 hover:underline">About</a>
+        <a href="/driftlist/manual.php" class="text-emerald-400 hover:underline">Manual</a>
+        <a href="/driftlist/api.php" class="text-emerald-400 hover:underline">API</a>
         <a href="/tools-database/" class="hover:text-white">All Tools</a>
-        <a href="/help.php?app=cadence" class="hover:text-white">Get Help</a>
+        <a href="/help.php?app=driftlist" class="hover:text-white">Get Help</a>
         <a href="/privacy.php" class="hover:text-white">Privacy</a>
-        <a href="https://github.com/thescovells/cadence" target="_blank" rel="noopener noreferrer" class="hover:text-white">GitHub</a>
+        <a href="https://github.com/thescovells/driftlist" target="_blank" rel="noopener noreferrer" class="hover:text-white">GitHub</a>
       </div>
     </footer>
   </div>

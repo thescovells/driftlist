@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Cadence Application Configuration
+ * Driftlist Application Configuration
  * Automatically loads shared scovell.xyz DB credentials from ../../api/db-config.php when present.
  * Supports optional .env overrides for standalone / local SQLite development.
  */
@@ -35,7 +35,7 @@ if (file_exists($envFile)) {
     }
 }
 
-// Auto-detect base path if not explicitly provided (e.g. /cadence/ or /)
+// Auto-detect base path if not explicitly provided (e.g. /driftlist/ or /)
 $scriptDir = dirname($_SERVER['SCRIPT_NAME'] ?? '');
 $scriptDir = str_replace('\\', '/', $scriptDir);
 $autoBasePath = preg_replace('#/public$#', '', $scriptDir);
@@ -46,14 +46,14 @@ $defaultDriver = $hasSharedDb ? 'mysql' : 'sqlite';
 
 return [
     'app' => [
-        'name' => getenv('APP_NAME') ?: 'Cadence',
-        'prefix' => getenv('APP_PREFIX') ?: 'cadence',
+        'name' => getenv('APP_NAME') ?: 'Driftlist',
+        'prefix' => getenv('APP_PREFIX') ?: 'driftlist',
         'env' => getenv('APP_ENV') ?: ($hasSharedDb ? 'production' : 'development'),
-        'url' => getenv('APP_URL') ?: 'https://scovell.xyz/cadence',
+        'url' => getenv('APP_URL') ?: 'https://scovell.xyz/driftlist',
         'base_path' => getenv('APP_BASE_PATH') ?: $autoBasePath,
-        'secret' => getenv('APP_SECRET') ?: hash('sha256', (defined('DB_PASS') ? DB_PASS : __DIR__) . '|cadence_scovell_v1'),
-        'session_name' => 'cadence_session',
-        'cookie_name' => 'cadence_session',
+        'secret' => getenv('APP_SECRET') ?: hash('sha256', (defined('DB_PASS') ? DB_PASS : __DIR__) . '|driftlist_scovell_v1'),
+        'session_name' => 'driftlist_session',
+        'cookie_name' => 'driftlist_session',
         'session_lifetime' => 86400 * 30, // 30 days
     ],
     'db' => [
@@ -71,7 +71,7 @@ return [
         ],
 
         'sqlite' => [
-            'database' => getenv('DB_SQLITE_PATH') ?: dirname(__DIR__) . '/database/cadence.sqlite',
+            'database' => getenv('DB_SQLITE_PATH') ?: dirname(__DIR__) . '/database/driftlist.sqlite',
         ],
     ],
     'cadence' => [

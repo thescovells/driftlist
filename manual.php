@@ -1,6 +1,6 @@
 <?php
-$app_slug = 'cadence';
-$page_title = 'User Manual - Cadence';
+$app_slug = 'driftlist';
+$page_title = 'User Manual - Driftlist';
 require_once __DIR__ . '/header.php';
 ?>
 
@@ -22,7 +22,7 @@ require_once __DIR__ . '/header.php';
                 <h3 class="font-display font-black text-2xl uppercase">Create or Join a Household</h3>
             </div>
             <ul class="space-y-2.5 text-gray-700 text-sm leading-relaxed list-disc list-inside">
-                <li><strong>Register &amp; Starter Pack:</strong> Open <a href="/cadence/" class="text-brand-orange underline font-semibold">/cadence/</a> and create an account with your household name—Cadence seeds 10 starter routines across daily, weekly, monthly, quarterly, and annual cadences.</li>
+                <li><strong>Register &amp; Starter Pack:</strong> Open <a href="/driftlist/" class="text-brand-orange underline font-semibold">/driftlist/</a> and create an account with your household name—Driftlist seeds 10 starter routines across daily, weekly, monthly, quarterly, and annual cadences.</li>
                 <li><strong>Invite Members:</strong> Generate an 8-character invite code in workspace settings so partners, roommates, or teammates can join your shared pool.</li>
             </ul>
         </div>
@@ -40,10 +40,10 @@ require_once __DIR__ . '/header.php';
         </div>
 
         <div class="pt-4 flex flex-wrap gap-4">
-            <a href="/cadence/" class="bg-brand-dark text-brand-light px-8 py-4 font-bold text-sm uppercase tracking-widest messy-border hover:bg-brand-orange transition-colors">
-                Open Cadence &rarr;
+            <a href="/driftlist/" class="bg-brand-dark text-brand-light px-8 py-4 font-bold text-sm uppercase tracking-widest messy-border hover:bg-brand-orange transition-colors">
+                Open Driftlist &rarr;
             </a>
-            <a href="/cadence/api.php" class="bg-white text-brand-dark px-8 py-4 font-bold text-sm uppercase tracking-widest messy-border-alt hover:bg-gray-100 transition-colors">
+            <a href="/driftlist/api.php" class="bg-white text-brand-dark px-8 py-4 font-bold text-sm uppercase tracking-widest messy-border-alt hover:bg-gray-100 transition-colors">
                 API Docs
             </a>
         </div>

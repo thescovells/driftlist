@@ -1,8 +1,13 @@
-# ⚡ Cadence • Dynamic Family Task & Chore Web App
+# ⚡ Driftlist (`/driftlist/`) • Dynamic Family Task & Chore Web App
 
-A modern, multi-tenant PHP & MySQL web application for families and teams based on **Cadence-Based Dynamic Decay** task management.
+**Driftlist** is a modern, multi-tenant PHP & MySQL web application built by [TheScovells](https://scovell.xyz/) for families and teams based on **Cadence-Based Dynamic Decay** task management.
 
-Cadence replaces rigid calendar deadlines with mathematically normalized dynamic urgency, floating recurrence resets (zero-debt backlog), and effort-dampened priority scoring.
+Driftlist replaces rigid calendar deadlines with mathematically normalized dynamic urgency, floating recurrence resets (zero-debt backlog), and effort-dampened priority scoring.
+
+- **Live App:** [scovell.xyz/driftlist](https://scovell.xyz/driftlist/)
+- **All Tools:** [scovell.xyz/tools-database](https://scovell.xyz/tools-database/)
+- **Source Code License:** GPL 3.0
+- **Written & Visual Content License:** CC BY-SA 4.0
 
 ---
 
@@ -23,7 +28,7 @@ Open [http://localhost:8080](http://localhost:8080) in your browser:
 
 ## 🗄️ MySQL / MariaDB Configuration
 
-To connect Cadence to a MySQL database:
+To connect Driftlist to a MySQL database:
 
 1. Copy `.env.example` to `.env`:
    ```bash
@@ -38,7 +43,7 @@ To connect Cadence to a MySQL database:
    DB_USERNAME=your_mysql_user
    DB_PASSWORD=your_mysql_password
    ```
-3. Cadence automatically creates and migrates all necessary tables on startup.
+3. Driftlist automatically creates and migrates all necessary tables on startup.
 
 ---
 
@@ -90,7 +95,7 @@ php tests/MultiTenantTest.php
 ## 📁 Directory Structure
 
 ```
-cadence/
+driftlist/
 ├── config/
 │   └── config.php               # Environment & algorithm configuration
 ├── database/

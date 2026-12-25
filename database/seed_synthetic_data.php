@@ -11,7 +11,7 @@ $config = require dirname(__DIR__) . '/config/config.php';
 Database::init($config);
 $pdo = Database::getPdo();
 
-$userEmail = 'tscovell@gmail.com';
+$userEmail = getenv('SEED_USER_EMAIL') ?: 'alex@example.com';
 $stmt = $pdo->prepare("SELECT id, display_name FROM cadence_users WHERE email = ?");
 $stmt->execute([$userEmail]);
 $user = $stmt->fetch();
@@ -50,20 +50,20 @@ $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 // 1. Add extra family members to the household for collaboration & analytics
 $familyMembers = [
     [
-        'email' => 'sarah.scovell@family.com',
-        'name' => 'Sarah Scovell',
+        'email' => 'jordan@example.com',
+        'name' => 'Jordan',
         'color' => '#ec4899',
         'role' => 'admin',
     ],
     [
-        'email' => 'leo.scovell@family.com',
-        'name' => 'Leo',
+        'email' => 'sam@example.com',
+        'name' => 'Sam',
         'color' => '#8b5cf6',
         'role' => 'member',
     ],
     [
-        'email' => 'maya.scovell@family.com',
-        'name' => 'Maya',
+        'email' => 'riley@example.com',
+        'name' => 'Riley',
         'color' => '#f59e0b',
         'role' => 'member',
     ],
@@ -176,7 +176,7 @@ $tasksToSeed = [
         'cadence_days' => 30.0,
         'estimated_minutes' => 20,
         'importance' => 1.5,
-        'assignee' => $memberIds[1], // Sarah
+        'assignee' => $memberIds[1], // Jordan
         'days_ago' => 42.0,
     ],
     [
@@ -196,7 +196,7 @@ $tasksToSeed = [
         'cadence_days' => 7.0,
         'estimated_minutes' => 25,
         'importance' => 1.2,
-        'assignee' => $memberIds[2], // Leo
+        'assignee' => $memberIds[2], // Sam
         'days_ago' => 7.2,
     ],
     [
@@ -205,7 +205,7 @@ $tasksToSeed = [
         'cadence_days' => 7.0,
         'estimated_minutes' => 10,
         'importance' => 1.6,
-        'assignee' => $memberIds[3], // Maya
+        'assignee' => $memberIds[3], // Riley
         'days_ago' => 6.9,
     ],
     [
@@ -223,7 +223,7 @@ $tasksToSeed = [
         'cadence_days' => 3.5,
         'estimated_minutes' => 10,
         'importance' => 1.1,
-        'assignee' => $memberIds[2], // Leo
+        'assignee' => $memberIds[2], // Sam
         'days_ago' => 3.6,
     ],
 
@@ -234,7 +234,7 @@ $tasksToSeed = [
         'cadence_days' => 14.0,
         'estimated_minutes' => 30,
         'importance' => 1.3,
-        'assignee' => $memberIds[1], // Sarah
+        'assignee' => $memberIds[1], // Jordan
         'days_ago' => 12.0,
     ],
     [
@@ -252,7 +252,7 @@ $tasksToSeed = [
         'cadence_days' => 21.0,
         'estimated_minutes' => 40,
         'importance' => 1.2,
-        'assignee' => $memberIds[3], // Maya
+        'assignee' => $memberIds[3], // Riley
         'days_ago' => 17.0,
     ],
     [
@@ -272,7 +272,7 @@ $tasksToSeed = [
         'cadence_days' => 7.0,
         'estimated_minutes' => 15,
         'importance' => 0.9,
-        'assignee' => $memberIds[1], // Sarah
+        'assignee' => $memberIds[1], // Jordan
         'days_ago' => 1.5,
     ],
     [
@@ -417,6 +417,6 @@ $pdo->commit();
 
 echo "\n✨ Successfully generated synthetic data for '{$tenantName}':\n";
 echo " - 18 realistic household chores across daily, weekly, monthly, quarterly, and annual horizons\n";
-echo " - 4 family members (Thomas, Sarah, Leo, Maya)\n";
+echo " - 4 household members (Alex, Jordan, Sam, Riley)\n";
 echo " - 16 completed chore records powering a 5-day active streak and family leaderboard\n";
 echo " - Categories: Kitchen, Living Area, Bathroom, Bedrooms, Outdoor & Garden, Safety, Vehicles, Pets, Admin\n";

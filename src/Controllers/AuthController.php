@@ -19,7 +19,14 @@ class AuthController
     private function getCookiePath(): string
     {
         $config = require dirname(__DIR__, 2) . '/config/config.php';
-        return $config['app']['base_path'] ?? '/cadence/';
+        return $config['app']['base_path'] ?? '/driftlist/';
+    }
+
+    private function isHttps(): bool
+    {
+        return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)
+            || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
     }
 
     public function register(array $request): void
@@ -34,9 +41,10 @@ class AuthController
             $result = $this->authService->register($email, $password, $displayName, $householdName);
             
             // Set session cookie restricted to app subdirectory
-            setcookie('cadence_session', $result['session_token'], [
+            setcookie('driftlist_session', $result['session_token'], [
                 'expires' => time() + (86400 * 30),
                 'path' => $this->getCookiePath(),
+                'secure' => $this->isHttps(),
                 'httponly' => true,
                 'samesite' => 'Lax',
             ]);
@@ -62,9 +70,10 @@ class AuthController
         try {
             $result = $this->authService->login($email, $password);
 
-            setcookie('cadence_session', $result['session_token'], [
+            setcookie('driftlist_session', $result['session_token'], [
                 'expires' => time() + (86400 * 30),
                 'path' => $this->getCookiePath(),
+                'secure' => $this->isHttps(),
                 'httponly' => true,
                 'samesite' => 'Lax',
             ]);
@@ -98,14 +107,15 @@ class AuthController
 
     public function logout(array $request): void
     {
-        $sessionId = $_COOKIE['cadence_session'] ?? '';
+        $sessionId = $_COOKIE['driftlist_session'] ?? '';
         if ($sessionId) {
             $this->authService->logout($sessionId);
         }
 
-        setcookie('cadence_session', '', [
+        setcookie('driftlist_session', '', [
             'expires' => time() - 3600,
             'path' => $this->getCookiePath(),
+            'secure' => $this->isHttps(),
             'httponly' => true,
             'samesite' => 'Lax',
         ]);

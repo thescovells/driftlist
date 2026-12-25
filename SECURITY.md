@@ -1,0 +1,18 @@
+# Security Policy
+
+## Reporting a Vulnerability
+
+If you discover a security vulnerability in **Driftlist** (`scovell.xyz/driftlist`), please report it privately rather than opening a public issue:
+
+- **GitHub Security Advisories:** Use the [Report a vulnerability](https://github.com/thescovells/driftlist/security/advisories/new) button on this repository.
+- **Contact:** Reach out via [scovell.xyz/help.php?app=driftlist](https://scovell.xyz/help.php?app=driftlist).
+
+Please include a clear description of the issue, steps to reproduce, and potential impact. We aim to acknowledge reports within 72 hours.
+
+## Security Measures
+
+- **Session & Cookie Isolation:** Sessions use `driftlist_session` scoped strictly to `/driftlist/` with `HttpOnly`, `SameSite=Lax`, and `Secure` (over HTTPS).
+- **CSRF Protection:** State-changing browser API requests (`POST`, `PUT`, `DELETE`) enforce a double-submit `X-CSRF-Token` header verified against the scoped `driftlist_csrf` cookie.
+- **Multi-Tenant Isolation:** All household queries are strictly scoped by `tenant_id` resolved from the authenticated session.
+- **Parameterized Queries:** All database queries use PDO prepared statements (`PDO::ATTR_EMULATE_PREPARES => false`).
+- **Web Server Hardening:** `.htaccess` disables directory indexes, blocks dotfiles (`.git`, `.env`, `.vscode`) and internal directories (`config/`, `database/`, `src/`, `tests/`), blocks SQL/SQLite/doc files, and sets `X-Content-Type-Options`, `X-Frame-Options`, and `Referrer-Policy` headers.

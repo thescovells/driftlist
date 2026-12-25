@@ -43,15 +43,15 @@ class Router
         $path = $parsedUrl['path'] ?? '/';
         $method = strtoupper($method);
 
-        // Strip known base paths (e.g. /cadence, /cadence/public, etc.)
+        // Strip known base paths (e.g. /driftlist, /driftlist/public, etc.)
         if (!empty($context['base_path'])) {
             $base = rtrim($context['base_path'], '/');
             if (!empty($base) && str_starts_with($path, $base)) {
                 $path = substr($path, strlen($base));
             }
         }
-        if (str_starts_with($path, '/cadence')) {
-            $path = substr($path, strlen('/cadence'));
+        if (str_starts_with($path, '/driftlist')) {
+            $path = substr($path, strlen('/driftlist'));
         }
         if (str_starts_with($path, '/public')) {
             $path = substr($path, strlen('/public'));
@@ -65,7 +65,7 @@ class Router
             http_response_code(200);
             header('Access-Control-Allow-Origin: *');
             header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-            header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
+            header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, X-CSRF-Token');
             exit;
         }
 

@@ -1,6 +1,6 @@
 <?php
-$app_slug = 'cadence';
-$page_title = 'About Cadence';
+$app_slug = 'driftlist';
+$page_title = 'About Driftlist';
 require_once __DIR__ . '/header.php';
 ?>
 
@@ -12,7 +12,7 @@ require_once __DIR__ . '/header.php';
                 Kill the guilt of <span class="text-brand-orange">red overdue badges.</span>
             </h2>
             <p class="text-xl text-gray-700 font-medium max-w-3xl">
-                Cadence is a multi-tenant family and team task engine built on Cadence-Based Dynamic Decay—replacing rigid calendar deadlines with mathematically normalized urgency, floating recurrence resets, and daily energy-budget focus queues.
+                Driftlist is a multi-tenant family and team task engine built on Cadence-Based Dynamic Decay—replacing rigid calendar deadlines with mathematically normalized urgency, floating recurrence resets, and daily energy-budget focus queues.
             </p>
         </div>
 
@@ -44,7 +44,7 @@ require_once __DIR__ . '/header.php';
                 <div class="text-brand-orange font-display font-black text-4xl">03</div>
                 <h4 class="font-display font-bold text-xl uppercase">Energy-Budget Focus Queues</h4>
                 <p class="text-gray-700 text-sm leading-relaxed">
-                    Pick your available energy (Low 15m, Medium 45m, High 90m) and Cadence automatically curates the highest-leverage tasks that fit your window.
+                    Pick your available energy (Low 15m, Medium 45m, High 90m) and Driftlist automatically curates the highest-leverage tasks that fit your window.
                 </p>
             </div>
 
@@ -58,13 +58,13 @@ require_once __DIR__ . '/header.php';
         </div>
 
         <div class="pt-4 flex flex-wrap gap-4">
-            <a href="/cadence/" class="bg-brand-dark text-brand-light px-8 py-4 font-bold text-sm uppercase tracking-widest messy-border hover:bg-brand-orange transition-colors">
-                Launch Cadence &rarr;
+            <a href="/driftlist/" class="bg-brand-dark text-brand-light px-8 py-4 font-bold text-sm uppercase tracking-widest messy-border hover:bg-brand-orange transition-colors">
+                Launch Driftlist &rarr;
             </a>
-            <a href="/cadence/manual.php" class="bg-white text-brand-dark px-8 py-4 font-bold text-sm uppercase tracking-widest messy-border-alt hover:bg-gray-100 transition-colors">
+            <a href="/driftlist/manual.php" class="bg-white text-brand-dark px-8 py-4 font-bold text-sm uppercase tracking-widest messy-border-alt hover:bg-gray-100 transition-colors">
                 Read User Manual
             </a>
-            <a href="https://github.com/thescovells/cadence" target="_blank" rel="noopener noreferrer" class="bg-white text-brand-dark px-8 py-4 font-bold text-sm uppercase tracking-widest border-2 border-brand-dark hover:bg-brand-dark hover:text-white transition-colors">
+            <a href="https://github.com/thescovells/driftlist" target="_blank" rel="noopener noreferrer" class="bg-white text-brand-dark px-8 py-4 font-bold text-sm uppercase tracking-widest border-2 border-brand-dark hover:bg-brand-dark hover:text-white transition-colors">
                 View Source on GitHub
             </a>
         </div>

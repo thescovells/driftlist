@@ -1,31 +1,39 @@
 # ==========================================================
-# Cadence Apache Rewrite & Security Configuration (/cadence/)
+# Driftlist Apache Rewrite & Security Configuration (/driftlist/)
 # ==========================================================
 Options -Indexes
 DirectoryIndex public/index.php
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteBase /cadence/
+    RewriteBase /driftlist/
 
-    # Block direct web access to internal directories
+    # Block direct web access to dotfiles (.git, .env, .vscode) and internal directories
+    RewriteRule (^|/)\.(git|env|vscode) - [F,L]
     RewriteRule ^(config|database|src|tests)/ - [F,L]
 
-    # Route root /cadence/ directly to public/index.php
+    # Route root /driftlist/ directly to public/index.php
     RewriteRule ^$ public/index.php [QSA,L]
 
-    # Map /cadence/assets/* directly to /cadence/public/assets/*
+    # Map /driftlist/assets/* directly to /driftlist/public/assets/*
     RewriteRule ^assets/(.*)$ public/assets/$1 [L]
 
     # Allow direct access to static assets and root doc PHP files
-    RewriteCond %{REQUEST_URI} !^/cadence/public/
+    RewriteCond %{REQUEST_URI} !^/driftlist/public/
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^(.*)$ public/index.php [QSA,L]
 </IfModule>
 
+# Security Headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
 # Protect system files, env, SQL, and docs
-<FilesMatch "^(\.env(\.example)?|\.git|composer\.(json|lock)|.*\.(sql|md|sqlite|sqlite-shm|sqlite-wal))$">
+<FilesMatch "^(\.env(\.example)?|\.git|composer\.(json|lock)|.*\.(sql|md|sqlite|sqlite3|sqlite-shm|sqlite-wal|log)|\..*)$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>

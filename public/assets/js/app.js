@@ -1,5 +1,5 @@
 /**
- * Cadence Family Web App Main Frontend Controller
+ * Driftlist Family Web App Main Frontend Controller
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // API Helper
     async api(endpoint, method = 'GET', data = null) {
-      const basePath = (window.CADENCE_BASE_PATH || (window.location.pathname.startsWith('/cadence') ? '/cadence/' : '/')).replace(/\/+$/, '') + '/';
+      const basePath = (window.DRIFTLIST_BASE_PATH || (window.location.pathname.startsWith('/driftlist') ? '/driftlist/' : '/')).replace(/\/+$/, '') + '/';
       const cleanEndpoint = endpoint.replace(/^\/+/, '');
       const fullUrl = `${basePath}${cleanEndpoint}`;
 
@@ -63,9 +63,17 @@ document.addEventListener('DOMContentLoaded', () => {
         'Accept': 'application/json',
       };
       
-      const token = localStorage.getItem('cadence_session');
+      const token = localStorage.getItem('driftlist_session');
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      if (method !== 'GET' && method !== 'HEAD') {
+        const csrfCookie = document.cookie.split('; ').find(r => r.startsWith('driftlist_csrf='))?.split('=')[1];
+        const csrfToken = window.DRIFTLIST_CSRF_TOKEN || (csrfCookie ? decodeURIComponent(csrfCookie) : '');
+        if (csrfToken) {
+          headers['X-CSRF-Token'] = csrfToken;
+        }
       }
 
       const options = {
@@ -119,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const res = await this.api('/api/auth/login', 'POST', { email, password });
         if (res.data?.session_token) {
-          localStorage.setItem('cadence_session', res.data.session_token);
+          localStorage.setItem('driftlist_session', res.data.session_token);
         }
         this.user = res.data.user;
         this.activeTenant = res.data.active_tenant;
@@ -144,7 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
           household_name: householdName,
         });
         if (res.data?.session_token) {
-          localStorage.setItem('cadence_session', res.data.session_token);
+          localStorage.setItem('driftlist_session', res.data.session_token);
         }
         this.user = res.data.user;
         this.activeTenant = res.data.active_tenant;
@@ -163,7 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         await this.api('/api/auth/logout', 'POST');
       } catch (e) {}
-      localStorage.removeItem('cadence_session');
+      localStorage.removeItem('driftlist_session');
       this.user = null;
       this.activeTenant = null;
       this.tasks = [];
@@ -1183,7 +1191,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="p-6">
           <div class="flex items-center justify-between mb-4 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div class="flex items-center gap-2">
-              <span class="text-xl font-black text-emerald-600">⚡ CADENCE</span>
+              <span class="text-xl font-black text-emerald-600">⚡ DRIFTLIST</span>
             </div>
             <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
               <button type="button" onclick="CadenceApp.setAuthTab('login')" class="px-3 py-1 text-xs font-bold rounded-lg transition ${isLogin ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'}">Sign In</button>

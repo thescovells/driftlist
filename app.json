@@ -1,0 +1,16 @@
+{
+  "slug": "driftlist",
+  "name": "Driftlist",
+  "tagline": "Zero-Debt Dynamic Task & Chore Engine",
+  "category": "Joyful Friction",
+  "image_url": "assets/cards/driftlist.png",
+  "insight_text": "Traditional to-do apps punish you for living life—miss a week and you come back to 47 red overdue badges that make you abandon the app. Floating cadences with power-law urgency normalization mean you simply do what matters most for the energy you have right now.",
+  "what_it_does": "A multi-tenant household and team routine engine that replaces rigid calendar deadlines with dynamic urgency decay, floating recurrence resets, and daily energy-budget focus queues.",
+  "how_it_works": "Create a household workspace and invite members with an 8-character code. Tasks drift up in priority using power-law urgency normalization and effort dampening; completing a task resets its window from today with zero overdue debt, and Energy-Budget Focus Queues (Low 15m, Med 45m, High 90m) surface the best tasks for the energy you have.",
+  "version": "1.0.0",
+  "status": "Live",
+  "live_link": "https://scovell.xyz/driftlist/",
+  "github_link": "https://github.com/thescovells/driftlist",
+  "db_prefix": "cadence_",
+  "license": "GPL-3.0"
+}
